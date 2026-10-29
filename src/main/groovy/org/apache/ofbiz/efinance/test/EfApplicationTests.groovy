@@ -239,6 +239,59 @@ class EfApplicationTests extends OFBizTestCase {
         assert !ServiceUtil.isSuccess(withdraw2), 'Expected failure withdrawing already-withdrawn draft'
     }
 
+    void testDraftBackButtonPreservesData() {
+        Map create = dispatcher.runSync('efCreateDraft', [
+                userLogin: apiUser(),
+                productId: 'DEMO_LOANPROD1',
+                applicationTypeId: 'LOAN'
+        ])
+        ok(create)
+        String draftId = create.draftId
+
+        dispatcher.runSync('efSaveDraft', [
+                userLogin: apiUser(), draftId: draftId, step: 1,
+                stepData: [principalAmount: '300000', termMonths: '24', repaymentMethod: 'EQUAL_PAYMENT']
+        ])
+        dispatcher.runSync('efSaveDraft', [
+                userLogin: apiUser(), draftId: draftId, step: 2,
+                stepData: [firstName: 'Back', lastName: 'Button', birthDate: '1980-01-01',
+                           postalCode: '100-0001', prefecture: 'Tokyo', city: 'Chiyoda',
+                           address1: '1-1-1', employerName: 'Test Corp', annualIncome: '5000000',
+                           residenceType: 'RENT']
+        ])
+
+        // Going back to step 1 and saving again must not discard step 2.
+        Map back = dispatcher.runSync('efSaveDraft', [
+                userLogin: apiUser(), draftId: draftId, step: 1,
+                stepData: [principalAmount: '400000', termMonths: '24', repaymentMethod: 'EQUAL_PAYMENT']
+        ])
+        ok(back)
+        Map get = dispatcher.runSync('efGetDraft', [userLogin: apiUser(), draftId: draftId])
+        ok(get)
+        assert get.draft.stepData['1'].principalAmount == '400000'
+        assert get.draft.stepData['2'].firstName == 'Back'
+    }
+
+    void testDraftExpiryRejected() {
+        Map create = dispatcher.runSync('efCreateDraft', [
+                userLogin: apiUser(),
+                productId: 'DEMO_LOANPROD1',
+                applicationTypeId: 'LOAN'
+        ])
+        ok(create)
+        String draftId = create.draftId
+        GenericValue draft = from('EfApplicationDraft').where('draftId', draftId).queryOne()
+        assert draft != null
+        draft.set('expiresAt', new java.sql.Timestamp(System.currentTimeMillis() - 86400000L))
+        draft.store()
+
+        Map save = dispatcher.runSync('efSaveDraft', [
+                userLogin: apiUser(), draftId: draftId, step: 1,
+                stepData: [principalAmount: '300000', termMonths: '24', repaymentMethod: 'EQUAL_PAYMENT']
+        ])
+        assert !ServiceUtil.isSuccess(save), 'Expected expired draft to reject saves'
+    }
+
     void testSubmitLoanApplication() {
         // Create draft
         Map create = dispatcher.runSync('efCreateDraft', [
@@ -306,13 +359,17 @@ class EfApplicationTests extends OFBizTestCase {
 
     void testSubmitRequiresCurrentConsents() {
         String draftId = createCompleteLoanDraft()
-        GenericValue terms = from('EfConsent')
-                .where('partyId', 'TEST_EF_CUST', 'documentId', 'EFCDOC_TERMS_V1').queryOne()
-        assert terms != null
-        def originalRevokedDate = terms.revokedDate
+        def terms = from('EfConsent')
+                .where('partyId', 'TEST_EF_CUST', 'documentId', 'EFCDOC_TERMS_V1').queryList()
+        assert !terms.isEmpty()
+        Map<String, Object> originalRevokedDate = terms.collectEntries {
+            [(it.getString('consentId')): it.revokedDate]
+        }
         try {
-            terms.revokedDate = new java.sql.Timestamp(System.currentTimeMillis())
-            terms.store()
+            terms.each {
+                it.revokedDate = new java.sql.Timestamp(System.currentTimeMillis())
+                it.store()
+            }
 
             Map submit = dispatcher.runSync('efSubmitApplication', [
                     userLogin: apiUser(), draftId: draftId,
@@ -320,8 +377,10 @@ class EfApplicationTests extends OFBizTestCase {
             ])
             assert !ServiceUtil.isSuccess(submit), 'Expected missing-consent failure'
         } finally {
-            terms.revokedDate = originalRevokedDate
-            terms.store()
+            terms.each {
+                it.revokedDate = originalRevokedDate[it.getString('consentId')]
+                it.store()
+            }
         }
     }
 

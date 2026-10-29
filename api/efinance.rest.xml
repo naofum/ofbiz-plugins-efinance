@@ -101,6 +101,11 @@ under the License.
             <service name="efAcceptConsent"/>
         </operation>
     </resource>
+    <resource name="consentWithdraw" path="/ef/consents/{consentId}/withdraw" auth="true">
+        <operation verb="post" produces="application/json">
+            <service name="efWithdrawConsent"/>
+        </operation>
+    </resource>
     <resource name="consentDocuments" path="/ef/consent-documents" auth="true">
         <operation verb="get" produces="application/json">
             <service name="efListConsentDocuments"/>

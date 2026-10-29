@@ -30,6 +30,7 @@ import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
 import groovy.json.JsonSlurper
+import groovy.util.XmlSlurper
 
 import org.apache.ofbiz.service.testtools.OFBizTestCase
 
@@ -147,5 +148,64 @@ class EfRestIntegrationTests extends OFBizTestCase {
         assert hasHeader(cors.headers, 'Access-Control-Allow-Credentials')
         assert hasHeader(cors.headers, 'Access-Control-Allow-Headers')
         assert hasHeader(cors.headers, 'Access-Control-Allow-Methods')
+    }
+
+    /**
+     * Exercise every REST operation as anonymous and authenticated. Public
+     * operations must not challenge anonymous callers; protected operations
+     * must reject anonymous callers and accept the authenticated test customer.
+     * Logout operations are checked anonymously because they invalidate the
+     * shared token; logout behavior is covered separately.
+     */
+    void testAuthenticationMatrix() {
+        File restFile = new File(System.getProperty('ofbiz.home', '.'),
+                'plugins/efinance/api/efinance.rest.xml')
+        assert restFile.isFile()
+
+        Map login = request('POST', '/rest/ef/auth/login',
+                '{"userLoginId":"test-ef-customer","password":"ofbiz","deviceId":"matrix-test","ipAddress":"127.0.0.1"}',
+                null)
+        assert login.status == 200
+        String token = json(login).data.accessToken as String
+        assert token
+
+        List<Map> operations = []
+        new XmlSlurper().parse(restFile).resource.each { resource ->
+            String resourcePath = resource.@path.text()
+            boolean resourceAuth = resource.@auth.text() == 'true'
+            resource.operation.each { operation ->
+                String verb = operation.@verb.text().toUpperCase()
+                String authValue = operation.@auth.text()
+                boolean auth = authValue ? authValue == 'true' : resourceAuth
+                operations.add([
+                        verb: verb,
+                        path: resourcePath.replaceAll(/\{[^}]+\}/, 'missing'),
+                        auth: auth
+                ])
+            }
+        }
+
+        int tested = 0
+        operations.each { operation ->
+            String body = ['POST', 'PUT', 'PATCH'].contains(operation.verb) ? '{}' : null
+            Map anonymous = request(operation.verb, operation.path, body, null)
+            if (operation.auth) {
+                assert anonymous.status in [401, 403, 404] :
+                        "${operation.verb} ${operation.path} expected 401/403/404, got ${anonymous.status}"
+            } else {
+                assert anonymous.status != 401 :
+                        "${operation.verb} ${operation.path} must remain public"
+            }
+
+            // A logout would revoke the shared token; its authenticated path is
+            // covered by the dedicated login/logout tests.
+            if (!operation.path.contains('/ef/auth/logout')) {
+                Map customer = request(operation.verb, operation.path, body, token)
+                assert customer.status != 401 :
+                        "${operation.verb} ${operation.path} rejected the authenticated customer"
+            }
+            tested += 2
+        }
+        assert tested >= 180
     }
 }

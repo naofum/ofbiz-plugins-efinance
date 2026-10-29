@@ -395,6 +395,16 @@ under the License.
     <Enumeration enumId="EFAUD_CHAT_ESCALATE" enumTypeId="EFAUDIT_ACTION" enumCode="CHAT_ESCALATE" sequenceId="72" description="Chat escalated to support"/>
     <Enumeration enumId="EFAUD_CHAT_CLOSE" enumTypeId="EFAUDIT_ACTION" enumCode="CHAT_CLOSE" sequenceId="73" description="Chat closed"/>
     <Enumeration enumId="EFAUD_PARTNER_ISSUE" enumTypeId="EFAUDIT_ACTION" enumCode="PARTNER_ISSUE" sequenceId="80" description="Partner handoff issued"/>
+    <Enumeration enumId="EFAUD_CONSENT_WD" enumTypeId="EFAUDIT_ACTION" enumCode="CONSENT_WITHDRAW" sequenceId="81" description="Consent withdrawn"/>
+    <Enumeration enumId="EFAUD_KYC_IMAGE" enumTypeId="EFAUDIT_ACTION" enumCode="KYC_IMAGE" sequenceId="82" description="KYC image uploaded"/>
+    <Enumeration enumId="EFAUD_NOTIF_UPDATE" enumTypeId="EFAUDIT_ACTION" enumCode="NOTIFICATION_UPDATE" sequenceId="83" description="Notification settings updated"/>
+    <Enumeration enumId="EFAUD_SUPPORT_CREATE" enumTypeId="EFAUDIT_ACTION" enumCode="SUPPORT_CREATE" sequenceId="84" description="Support case created"/>
+    <Enumeration enumId="EFAUD_SUPPORT_REPLY" enumTypeId="EFAUDIT_ACTION" enumCode="SUPPORT_REPLY" sequenceId="85" description="Support case replied"/>
+    <Enumeration enumId="EFAUD_SUPPORT_CLOSE" enumTypeId="EFAUDIT_ACTION" enumCode="SUPPORT_CLOSE" sequenceId="86" description="Support case closed"/>
+    <Enumeration enumId="EFAUD_SUPPORT_RATE" enumTypeId="EFAUDIT_ACTION" enumCode="SUPPORT_RATE" sequenceId="87" description="Support case rated"/>
+    <Enumeration enumId="EFAUD_SUPPORT_ATTACH" enumTypeId="EFAUDIT_ACTION" enumCode="SUPPORT_ATTACH" sequenceId="88" description="Support attachment uploaded"/>
+    <Enumeration enumId="EFAUD_DEALER_DRAFT" enumTypeId="EFAUDIT_ACTION" enumCode="DEALER_DRAFT" sequenceId="89" description="Dealer draft created"/>
+    <Enumeration enumId="EFAUD_DEALER_REVOKE" enumTypeId="EFAUDIT_ACTION" enumCode="DEALER_REVOKE" sequenceId="90" description="Dealer customer consent revoked"/>
 
     <!-- ========================================================= -->
     <!-- System user for internal dispatcher calls                 -->

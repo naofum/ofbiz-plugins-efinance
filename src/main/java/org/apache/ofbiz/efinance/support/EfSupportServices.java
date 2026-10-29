@@ -28,6 +28,7 @@ import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.util.EntityQuery;
+import org.apache.ofbiz.efinance.audit.EfAuditLogger;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
@@ -42,6 +43,11 @@ import org.apache.ofbiz.service.ServiceUtil;
 public final class EfSupportServices {
 
     private static final String RESOURCE = "EfinanceUiLabels";
+    private static final String ACTION_CREATE = "EFAUD_SUPPORT_CREATE";
+    private static final String ACTION_REPLY = "EFAUD_SUPPORT_REPLY";
+    private static final String ACTION_CLOSE = "EFAUD_SUPPORT_CLOSE";
+    private static final String ACTION_RATE = "EFAUD_SUPPORT_RATE";
+    private static final String ACTION_ATTACH = "EFAUD_SUPPORT_ATTACH";
 
     private EfSupportServices() {
     }
@@ -51,7 +57,9 @@ public final class EfSupportServices {
     }
 
     public static Map<String, Object> efCreateSupportCase(DispatchContext dctx, Map<String, Object> context) {
-        return callSupport(dctx, context, "createSupportCaseForCustomer", "case");
+        Map<String, Object> result = callSupport(dctx, context, "createSupportCaseForCustomer", "case");
+        logAudit(dctx, context, result, ACTION_CREATE, "supportCaseId");
+        return result;
     }
 
     public static Map<String, Object> efGetSupportCase(DispatchContext dctx, Map<String, Object> context) {
@@ -59,15 +67,21 @@ public final class EfSupportServices {
     }
 
     public static Map<String, Object> efReplySupportCase(DispatchContext dctx, Map<String, Object> context) {
-        return callSupport(dctx, context, "replySupportCaseFromCustomer", "reply");
+        Map<String, Object> result = callSupport(dctx, context, "replySupportCaseFromCustomer", "reply");
+        logAudit(dctx, context, result, ACTION_REPLY, "communicationEventId");
+        return result;
     }
 
     public static Map<String, Object> efCloseSupportCase(DispatchContext dctx, Map<String, Object> context) {
-        return callSupport(dctx, context, "closeSupportCaseByCustomer", "close");
+        Map<String, Object> result = callSupport(dctx, context, "closeSupportCaseByCustomer", "close");
+        logAudit(dctx, context, result, ACTION_CLOSE, "supportCaseId");
+        return result;
     }
 
     public static Map<String, Object> efRateSupportCase(DispatchContext dctx, Map<String, Object> context) {
-        return callSupport(dctx, context, "rateSupportCase", "rating");
+        Map<String, Object> result = callSupport(dctx, context, "rateSupportCase", "rating");
+        logAudit(dctx, context, result, ACTION_RATE, "supportCaseId");
+        return result;
     }
 
     public static Map<String, Object> efGetSupportFormOptions(DispatchContext dctx, Map<String, Object> context) {
@@ -75,7 +89,9 @@ public final class EfSupportServices {
     }
 
     public static Map<String, Object> efUploadSupportAttachment(DispatchContext dctx, Map<String, Object> context) {
-        return callSupport(dctx, context, "uploadSupportAttachment", "attachment");
+        Map<String, Object> result = callSupport(dctx, context, "uploadSupportAttachment", "attachment");
+        logAudit(dctx, context, result, ACTION_ATTACH, "supportCaseId");
+        return result;
     }
 
     private static Map<String, Object> callSupport(DispatchContext dctx, Map<String, Object> context,
@@ -122,6 +138,24 @@ public final class EfSupportServices {
         } catch (GenericEntityException | GenericServiceException e) {
             return ServiceUtil.returnError(message(locale, "EfinanceSupportOperationFailed"));
         }
+    }
+
+    private static void logAudit(DispatchContext dctx, Map<String, Object> context,
+            Map<String, Object> result, String action, String resultKey) {
+        if (ServiceUtil.isError(result)) {
+            return;
+        }
+        Object resultId = result.get(resultKey);
+        Object caseId = context.get("supportCaseId");
+        String entityId = resultId == null ? (caseId == null ? null : caseId.toString())
+                : resultId.toString();
+        EfAuditLogger.logAudit(dctx.getDelegator(), partyId(context), action,
+                "EfSupportCase", entityId);
+    }
+
+    private static String partyId(Map<String, Object> context) {
+        GenericValue userLogin = (GenericValue) context.get("userLogin");
+        return userLogin == null ? null : userLogin.getString("partyId");
     }
 
     private static String message(Locale locale, String key) {

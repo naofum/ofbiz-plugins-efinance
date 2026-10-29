@@ -34,13 +34,13 @@ public final class FileScanAdapterFactory {
 
     public static FileScanAdapter getAdapter() {
         String className = UtilProperties.getPropertyValue(CONFIG_RESOURCE, CONFIG_KEY,
-                NoopFileScanAdapter.class.getName());
+                ClamAvFileScanAdapter.class.getName());
         try {
             return (FileScanAdapter) Class.forName(className)
                     .getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException | ClassCastException e) {
-            Debug.logError(e, "Falling back to the no-op file scan adapter", MODULE);
-            return new NoopFileScanAdapter();
+            Debug.logError(e, "Falling back to the fail-closed ClamAV file scan adapter", MODULE);
+            return new ClamAvFileScanAdapter();
         }
     }
 

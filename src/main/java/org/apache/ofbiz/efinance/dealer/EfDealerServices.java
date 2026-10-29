@@ -58,6 +58,8 @@ public final class EfDealerServices {
     private static final String ACTION_DEALER_CREATE = "EFAUD_DEALER_CREATE";
     private static final String ACTION_DEALER_USER = "EFAUD_DEALER_USER";
     private static final String ACTION_DEALER_CONSENT = "EFAUD_DEALER_CONSENT";
+    private static final String ACTION_DEALER_DRAFT = "EFAUD_DEALER_DRAFT";
+    private static final String ACTION_DEALER_REVOKE = "EFAUD_DEALER_REVOKE";
 
     private EfDealerServices() {
     }
@@ -276,6 +278,8 @@ public final class EfDealerServices {
             consent.set("statusId", CONSENT_REVOKED);
             consent.set("thruDate", UtilDateTime.nowTimestamp());
             delegator.store(consent);
+            writeAudit(delegator, getPartyId(context), ACTION_DEALER_REVOKE,
+                    "EfDealerCustomer", dealerPartyId + "/" + customerPartyId);
             return ServiceUtil.returnSuccess();
         } catch (GenericEntityException e) {
             return error(e, "efRevokeDealerCustomer");
@@ -363,6 +367,8 @@ public final class EfDealerServices {
             draft.set("createdDate", now);
             draft.set("lastModifiedDate", now);
             delegator.create(draft);
+            writeAudit(delegator, getPartyId(context), ACTION_DEALER_DRAFT,
+                    "EfApplicationDraft", draftId);
             Map<String, Object> result = ServiceUtil.returnSuccess();
             result.put("draftId", draftId);
             result.put("expiresAt", expiresAt);
@@ -589,8 +595,10 @@ public final class EfDealerServices {
             audit.set("auditLogId", delegator.getNextSeqId("EfAuditLog"));
             audit.set("partyId", partyId);
             audit.set("actionEnumId", action);
-            audit.set("targetEntityName", entityName);
-            audit.set("targetEntityId", entityId);
+            audit.set("targetEntityName", entityName != null && entityName.length() > 20
+                    ? entityName.substring(0, 20) : entityName);
+            audit.set("targetEntityId", entityId != null && entityId.length() > 20
+                    ? entityId.substring(0, 20) : entityId);
             audit.set("resultEnumId", "EFAUDRES_SUCCESS");
             audit.set("actionDate", UtilDateTime.nowTimestamp());
             delegator.create(audit);

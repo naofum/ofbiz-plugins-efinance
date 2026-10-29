@@ -90,6 +90,14 @@ under the License.
         <value xml:lang="en">Your consent has been recorded.</value>
         <value xml:lang="ja">同意を記録しました。</value>
     </property>
+    <property key="EfinanceConsentWithdrawn">
+        <value xml:lang="en">Your consent has been withdrawn.</value>
+        <value xml:lang="ja">同意を撤回しました。</value>
+    </property>
+    <property key="EfinanceConsentNotFound">
+        <value xml:lang="en">Consent record not found.</value>
+        <value xml:lang="ja">同意記録が見つかりません。</value>
+    </property>
     <property key="EfinanceConsentDocumentRequired">
         <value xml:lang="en">Consent to the current {0} document (version {1}) is required before submitting.</value>
         <value xml:lang="ja">送信前に、最新の「{0}」（版 {1}）への同意が必要です。</value>

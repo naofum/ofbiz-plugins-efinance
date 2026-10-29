@@ -76,6 +76,7 @@ public final class EfMemberServices {
     private static final String ACTION_PWD_RESET = "EFAUD_PWD_RESET";
     private static final String ACTION_TOKEN_ISSUE = "EFAUD_TKN_ISSUE";
     private static final String ACTION_CONSENT = "EFAUD_CONSENT";
+    private static final String ACTION_CONSENT_WITHDRAW = "EFAUD_CONSENT_WD";
     private static final String ACTION_REAUTH = "EFAUD_REAUTH";
     private static final String TOKEN_DETAIL_REAUTH = "REAUTH";
 
@@ -828,6 +829,34 @@ public final class EfMemberServices {
 
         } catch (GenericEntityException e) {
             Debug.logError(e, "efAcceptConsent failed", MODULE);
+            return ServiceUtil.returnError(e.getMessage());
+        }
+    }
+
+    public static Map<String, Object> efWithdrawConsent(DispatchContext dctx, Map<String, Object> context) {
+        Delegator delegator = dctx.getDelegator();
+        Locale locale = (Locale) context.get("locale");
+        String partyId = getPartyIdFromContext(context);
+        String consentId = (String) context.get("consentId");
+
+        try {
+            GenericValue consent = EntityQuery.use(delegator).from("EfConsent")
+                    .where("consentId", consentId, "partyId", partyId).queryOne();
+            if (consent == null) {
+                return ServiceUtil.returnError(UtilProperties.getMessage(
+                        RESOURCE, "EfinanceConsentNotFound", locale));
+            }
+            if (consent.getTimestamp("revokedDate") == null) {
+                Timestamp now = UtilDateTime.nowTimestamp();
+                consent.set("revokedDate", now);
+                delegator.store(consent);
+                logAudit(delegator, partyId, ACTION_CONSENT_WITHDRAW, "EfConsent", consentId,
+                        RESULT_SUCCESS, null, null, "withdrawn");
+            }
+            return ServiceUtil.returnSuccess(UtilProperties.getMessage(
+                    RESOURCE, "EfinanceConsentWithdrawn", locale));
+        } catch (GenericEntityException e) {
+            Debug.logError(e, "efWithdrawConsent failed", MODULE);
             return ServiceUtil.returnError(e.getMessage());
         }
     }

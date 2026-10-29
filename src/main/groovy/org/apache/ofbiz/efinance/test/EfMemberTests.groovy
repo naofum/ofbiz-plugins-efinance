@@ -84,6 +84,35 @@ class EfMemberTests extends OFBizTestCase {
         assert loginResult.refreshToken
     }
 
+    /** A recorded consent can be withdrawn and is then marked revoked. */
+    void testWithdrawConsent() {
+        GenericValue customer = from('UserLogin').where('userLoginId', 'test-ef-customer').queryOne()
+        assert customer != null
+        Map accept = dispatcher.runSync('efAcceptConsent', [
+                userLogin: customer,
+                documentId: 'EFCDOC_TERMS_V1',
+                ipAddress: '127.0.0.1',
+                deviceId: 'consent-test'
+        ])
+        ok(accept)
+
+        GenericValue consent = from('EfConsent')
+                .where('partyId', 'TEST_EF_CUST', 'documentId', 'EFCDOC_TERMS_V1')
+                .orderBy('-consentDate').queryFirst()
+        assert consent != null
+
+        Map withdraw = dispatcher.runSync('efWithdrawConsent', [
+                userLogin: customer, consentId: consent.getString('consentId')
+        ])
+        ok(withdraw)
+
+        GenericValue withdrawn = from('EfConsent')
+                .where('consentId', consent.getString('consentId')).queryOne()
+        assert withdrawn.revokedDate != null
+        // Keep the shared test database free of this extra consent row.
+        delegator.removeValue(withdrawn)
+    }
+
     /** Wrong password should return a failure error message. */
     void testLoginFailAndLockout() {
         Map result = dispatcher.runSync('efLogin', [

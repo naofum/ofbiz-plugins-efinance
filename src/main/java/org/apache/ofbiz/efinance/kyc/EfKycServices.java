@@ -39,6 +39,7 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
+import org.apache.ofbiz.efinance.audit.EfAuditLogger;
 import org.apache.ofbiz.efinance.filescan.FileScanAdapterFactory;
 import org.apache.ofbiz.efinance.filescan.FileScanResult;
 import org.apache.ofbiz.service.DispatchContext;
@@ -194,6 +195,8 @@ public final class EfKycServices {
             kycImage.set("scanStatus", scanResult.getStatus());
             kycImage.set("uploadedDate", now);
             delegator.create(kycImage);
+            EfAuditLogger.logAudit(delegator, memberPartyId, "EFAUD_KYC_IMAGE",
+                    "EfKycImage", kycImageId);
 
             Map<String, Object> result = ServiceUtil.returnSuccess();
             result.put("kycImageId", kycImageId);

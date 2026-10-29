@@ -37,6 +37,7 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
+import org.apache.ofbiz.efinance.audit.EfAuditLogger;
 import org.apache.ofbiz.efinance.security.EfAccessGuard;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.LocalDispatcher;
@@ -800,6 +801,8 @@ public final class EfMyPageServices {
             setting.set("lastModifiedDate", now);
 
             delegator.createOrStore(setting);
+            EfAuditLogger.logAudit(delegator, partyId, "EFAUD_NOTIF_UPDATE",
+                    "EfNotification", notificationTypeEnumId);
 
             return ServiceUtil.returnSuccess(
                     UtilProperties.getMessage(RESOURCE, "EfinanceNotificationSettingsUpdated", locale));
