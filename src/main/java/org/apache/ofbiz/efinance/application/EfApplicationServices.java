@@ -35,7 +35,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilDateTime;
-import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
@@ -1069,7 +1068,7 @@ public final class EfApplicationServices {
     private static Map<String, Object> parseDraftJson(String json) {
         if (UtilValidate.isEmpty(json)) return new LinkedHashMap<>();
         try {
-            return MAPPER.readValue(json, new TypeReference<Map<String, Object>>() {});
+            return MAPPER.readValue(json, new TypeReference<Map<String, Object>>() { });
         } catch (Exception e) {
             Debug.logWarning("Failed to parse draftJson: " + e.getMessage(), MODULE);
             return new LinkedHashMap<>();

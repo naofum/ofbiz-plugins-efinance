@@ -534,20 +534,20 @@ public final class EfPreScreenServices {
 
     private static String buildNextAction(Locale locale, String stageEnumId) {
         switch (stageEnumId) {
-            case STAGE_RECEIVED:
-                return null;
-            case STAGE_DOC_REQUEST:
-                return message(locale, "EfinanceStagePendingDocRequest");
-            case STAGE_UNDER_REVIEW:
-                return message(locale, "EfinanceStageUnderReview");
-            case STAGE_RESULT:
-                return message(locale, "EfinanceStageResult");
-            case STAGE_OFFER:
-                return message(locale, "EfinanceStageOffer");
-            case STAGE_CONTRACTED:
-                return message(locale, "EfinanceStageContracted");
-            default:
-                return null;
+        case STAGE_RECEIVED:
+            return null;
+        case STAGE_DOC_REQUEST:
+            return message(locale, "EfinanceStagePendingDocRequest");
+        case STAGE_UNDER_REVIEW:
+            return message(locale, "EfinanceStageUnderReview");
+        case STAGE_RESULT:
+            return message(locale, "EfinanceStageResult");
+        case STAGE_OFFER:
+            return message(locale, "EfinanceStageOffer");
+        case STAGE_CONTRACTED:
+            return message(locale, "EfinanceStageContracted");
+        default:
+            return null;
         }
     }
 
@@ -740,7 +740,7 @@ public final class EfPreScreenServices {
     private static Map<String, Object> parseDraftJson(String json) {
         if (UtilValidate.isEmpty(json)) return new LinkedHashMap<>();
         try {
-            return MAPPER.readValue(json, new TypeReference<Map<String, Object>>() {});
+            return MAPPER.readValue(json, new TypeReference<Map<String, Object>>() { });
         } catch (Exception e) {
             Debug.logWarning("Failed to parse draftJson: " + e.getMessage(), MODULE);
             return new LinkedHashMap<>();

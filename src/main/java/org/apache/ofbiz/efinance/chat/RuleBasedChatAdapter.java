@@ -168,9 +168,8 @@ public class RuleBasedChatAdapter implements ChatAdapter {
         if (text == null) {
             return false;
         }
-        return text.codePoints().anyMatch(codePoint ->
-                (codePoint >= 0x3040 && codePoint <= 0x30ff)
-                        || (codePoint >= 0x4e00 && codePoint <= 0x9faf));
+        return text.codePoints().anyMatch(codePoint -> (codePoint >= 0x3040 && codePoint <= 0x30ff)
+                || (codePoint >= 0x4e00 && codePoint <= 0x9faf));
     }
 
     private static boolean containsAny(String text, String... needles) {

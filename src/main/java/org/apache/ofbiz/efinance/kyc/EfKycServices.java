@@ -31,7 +31,6 @@ import java.util.Map;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilDateTime;
-import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
@@ -55,13 +54,13 @@ public final class EfKycServices {
     private static final String RESOURCE = "EfinanceUiLabels";
     private static final String PROPS = "efinance";
 
-    private static final String STATUS_PENDING   = "EFKYC_PENDING";
+    private static final String STATUS_PENDING = "EFKYC_PENDING";
     private static final String STATUS_SUBMITTED = "EFKYC_SUBMITTED";
-    private static final String STATUS_VERIFIED  = "EFKYC_VERIFIED";
-    private static final String STATUS_RESUBMIT  = "EFKYC_RESUBMIT";
-    private static final String STATUS_REJECTED  = "EFKYC_REJECTED";
+    private static final String STATUS_VERIFIED = "EFKYC_VERIFIED";
+    private static final String STATUS_RESUBMIT = "EFKYC_RESUBMIT";
+    private static final String STATUS_REJECTED = "EFKYC_REJECTED";
 
-    private static final String ACTION_KYC_START  = "EFAUD_KYC_START";
+    private static final String ACTION_KYC_START = "EFAUD_KYC_START";
     private static final String ACTION_KYC_SUBMIT = "EFAUD_KYC_SUBMIT";
     private static final String ACTION_KYC_REVIEW = "EFAUD_KYC_REVIEW";
 
@@ -136,10 +135,10 @@ public final class EfKycServices {
         Locale locale = (Locale) context.get("locale");
 
         String memberPartyId = getPartyIdFromContext(context);
-        String kycCheckId   = (String) context.get("kycCheckId");
+        String kycCheckId = (String) context.get("kycCheckId");
         String imageTypeEnumId = (String) context.get("imageTypeEnumId");
-        String fileName     = (String) context.get("fileName");
-        String contentType  = (String) context.get("contentType");
+        String fileName = (String) context.get("fileName");
+        String contentType = (String) context.get("contentType");
         ByteBuffer uploadedFile = (ByteBuffer) context.get("uploadedFile");
 
         try {
@@ -268,7 +267,7 @@ public final class EfKycServices {
 
         String memberPartyId = getPartyIdFromContext(context);
         String kycCheckId = (String) context.get("kycCheckId");
-        String draftId    = (String) context.get("draftId");
+        String draftId = (String) context.get("draftId");
 
         try {
             GenericValue kycCheck = null;
@@ -344,8 +343,8 @@ public final class EfKycServices {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
 
-        String kycCheckId    = (String) context.get("kycCheckId");
-        String newStatusId   = (String) context.get("statusId");
+        String kycCheckId = (String) context.get("kycCheckId");
+        String newStatusId = (String) context.get("statusId");
         String confirmerNote = (String) context.get("confirmerNote");
 
         // Get reviewer party from userLogin
@@ -399,9 +398,9 @@ public final class EfKycServices {
     public static Map<String, Object> efIsKycVerified(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
 
-        String memberPartyId  = getPartyIdFromContext(context);
+        String memberPartyId = getPartyIdFromContext(context);
         String subjectPartyId = (String) context.get("subjectPartyId");
-        String draftId        = (String) context.get("draftId");
+        String draftId = (String) context.get("draftId");
 
         // Use subjectPartyId if provided, otherwise use logged-in member
         String queryPartyId = UtilValidate.isNotEmpty(subjectPartyId) ? subjectPartyId : memberPartyId;
