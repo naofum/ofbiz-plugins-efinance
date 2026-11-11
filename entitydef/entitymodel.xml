@@ -71,7 +71,7 @@ under the License.
         <field name="createdDate" type="date-time"/>
         <prim-key field="corporatePartyId"/>
         <relation type="one" fk-name="EFCORP_PARTY" rel-entity-name="Party">
-            <key-map field-name="corporatePartyId"/>
+            <key-map field-name="corporatePartyId" rel-field-name="partyId"/>
         </relation>
         <relation type="one" fk-name="EFCORP_STS" rel-entity-name="StatusItem">
             <key-map field-name="statusId"/>
@@ -188,8 +188,8 @@ under the License.
             title="eFinance consent document version">
         <field name="documentId" type="id"><description>sequenced PK</description></field>
         <field name="documentTypeEnumId" type="id"><description>EFCONSENT_TYPE</description></field>
-        <field name="version" type="short-varchar"/>
-        <field name="language" type="short-varchar"/>
+        <field name="version" type="short-varchar" col-name="DOC_VERSION"/>
+        <field name="language" type="short-varchar" col-name="DOC_LANGUAGE"/>
         <field name="contentId" type="id"><description>FK to Content</description></field>
         <field name="effectiveDate" type="date-time"/>
         <field name="expiresDate" type="date-time"/>
@@ -357,7 +357,7 @@ under the License.
         <field name="fieldName" type="short-varchar"/>
         <field name="fieldType" type="short-varchar"><description>text / number / date / checkbox / select / hidden</description></field>
         <field name="requiredFlag" type="indicator"><description>Y / N</description></field>
-        <field name="label" type="short-varchar"/>
+        <field name="label" type="short-varchar" col-name="FIELD_LABEL"/>
         <field name="displayOrder" type="numeric"/>
         <field name="optionsJson" type="very-long"><description>JSON array for select options</description></field>
         <field name="active" type="indicator"><description>Y / N</description></field>
@@ -773,7 +773,7 @@ under the License.
             title="eFinance idempotent request record">
         <field name="recordId" type="id"><description>sequenced</description></field>
         <field name="subjectKey" type="long-varchar"><description>partyId, email or other request subject</description></field>
-        <field name="operation" type="short-varchar"><description>CREATE_DRAFT / SUBMIT_APPLICATION etc.</description></field>
+        <field name="operation" type="short-varchar" col-name="OPERATION_CODE"><description>CREATE_DRAFT / SUBMIT_APPLICATION etc.</description></field>
         <field name="idempotencyKey" type="long-varchar"/>
         <field name="requestHash" type="long-varchar"><description>SHA-256 of the request identity</description></field>
         <field name="statusId" type="id"><description>EFREQ_STATUS</description></field>
@@ -796,7 +796,7 @@ under the License.
     <entity entity-name="EfRateLimitBucket" package-name="org.apache.ofbiz.efinance.security"
             title="eFinance rate limit bucket">
         <field name="bucketId" type="id"><description>sequenced</description></field>
-        <field name="scope" type="short-varchar"><description>LOGIN / REGISTER / PASSWORD_RESET / MFA</description></field>
+        <field name="scope" type="short-varchar" col-name="RATE_SCOPE"><description>LOGIN / REGISTER / PASSWORD_RESET / MFA</description></field>
         <field name="subjectKey" type="long-varchar"><description>userLoginId, email, token or partyId</description></field>
         <field name="windowStart" type="date-time"/>
         <field name="requestCount" type="numeric"/>

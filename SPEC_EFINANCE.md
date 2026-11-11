@@ -1315,6 +1315,7 @@ sequenceDiagram
 | 2026-10-24（W9 提携先） | `EfPartnerServices`、HMAC署名付きハンドオフトークン、`efIssuePartnerHandoff` / `efValidatePartnerHandoff`、`EfApplicationDraft.partnerId` / `EfApplicationLink.partnerId`、提携先別設定、戻り先URL許可リスト、REST 2 本、`/portal` の提携先検証・バナー・申込属性引継ぎを追加。**94 テスト成功** |
 | 2026-10-24（rest-api パッチ化） | rest-api の3ファイル（`EfAuthFilter.java` 新規、`APIAuthFilter.java`、`ServiceRequestHandler.java`）を `plugins/efinance/patches/24.09.07/` のパッチバンドルとして管理。新規ファイル・diff・baseline テストを追加し、クリーン適用/ロールバックを確認。**94 テスト成功** |
 | 2026-11-11（起動時警告） | `EfOneTimeCode` の `EFOTP_PARTY_PURPOSE_IDX` を `EFOTP_PTY_PURP_IDX`、`EfConsentDocument` の `EFCDOC_TYPE_VER_IDX` を `EFCDOC_TYP_VER_IDX` に短縮。`EfKycCheck` の2つ目の Party relation（本人確認対象）に `title="Subject"` を追加。起動ログの efinance 警告を解消。既存 DB には該当インデックスが未作成のため DB 変更は不要。 |
+| 2026-11-11（起動時警告 追加） | `EfCorporateAccount` → `Party` の key-map に `rel-field-name="partyId"` を追加。予約語の列を `FIELD_LABEL` / `DOC_VERSION` / `DOC_LANGUAGE` / `OPERATION_CODE` / `RATE_SCOPE` に変更（`col-name`、既存 DB は `sql/efinance_startup_warning_fixes.sql` で列名変更）。`efinancetests` 98 件成功。 |
 
 ---
 
