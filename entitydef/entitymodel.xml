@@ -119,7 +119,7 @@ under the License.
         <relation type="one" fk-name="EFOTP_PARTY" rel-entity-name="Party">
             <key-map field-name="partyId"/>
         </relation>
-        <index name="EFOTP_PARTY_PURPOSE_IDX">
+        <index name="EFOTP_PTY_PURP_IDX">
             <index-field name="partyId"/>
             <index-field name="purposeEnumId"/>
         </index>
@@ -197,7 +197,7 @@ under the License.
         <relation type="one" fk-name="EFCDOC_CTN" rel-entity-name="Content">
             <key-map field-name="contentId"/>
         </relation>
-        <index name="EFCDOC_TYPE_VER_IDX">
+        <index name="EFCDOC_TYP_VER_IDX">
             <index-field name="documentTypeEnumId"/>
             <index-field name="version"/>
         </index>
@@ -468,7 +468,7 @@ under the License.
         <relation type="one" fk-name="EFKYC_MBR" rel-entity-name="Party">
             <key-map field-name="memberPartyId" rel-field-name="partyId"/>
         </relation>
-        <relation type="one" fk-name="EFKYC_SUBJ" rel-entity-name="Party">
+        <relation type="one" fk-name="EFKYC_SUBJ" title="Subject" rel-entity-name="Party">
             <key-map field-name="kycSubjectPartyId" rel-field-name="partyId"/>
         </relation>
         <relation type="one-nofk" rel-entity-name="EfApplicationDraft">
